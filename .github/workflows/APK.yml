@@ -25,11 +25,19 @@ jobs:
       - name: Instalar dependencias web
         run: npm install || echo "No hay package.json, omitiendo"
 
-      - name: Instalar y configurar Capacitor
+      - name: Preparar carpeta web y configurar Capacitor
         run: |
           npm install @capacitor/core
           npm install -D @capacitor/cli @capacitor/android
-          npx cap init "ChartEditor" "com.panchito.charteditor" --web-dir .
+          
+          # Crear carpeta dedicada para los archivos web
+          mkdir www
+          
+          # Copiar todos los archivos a 'www' excluyendo archivos del sistema y módulos
+          rsync -a --exclude='www' --exclude='node_modules' --exclude='.git' --exclude='.github' . www/
+          
+          # Iniciar Capacitor apuntando a la nueva carpeta 'www'
+          npx cap init "ChartEditor" "com.panchito.charteditor" --web-dir www
           npx cap add android
 
       - name: Sincronizar y compilar APK
